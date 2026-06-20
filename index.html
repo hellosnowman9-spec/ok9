@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏫 창의적인 학급 자리 바꾸기 | ClassSeatChanger</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background glow elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Settings -->
+        <aside class="sidebar glass-panel">
+            <div class="logo-area">
+                <i class="fa-solid fa-graduation-cap logo-icon"></i>
+                <div>
+                    <h1>ClassSeat</h1>
+                    <span class="sub-logo">Changer</span>
+                </div>
+            </div>
+
+            <nav class="settings-nav">
+                <!-- Step 1: Student List -->
+                <div class="setting-section">
+                    <h3 class="section-title"><i class="fa-solid fa-users"></i> 1. 학생 명렬 등록</h3>
+                    <div class="textarea-wrapper">
+                        <textarea id="student-input" placeholder="줄바꿈이나 쉼표로 학생 이름을 입력하세요.&#10;예: 김철수, 이영희, 박민수(남), 최수지(여)..." rows="6"></textarea>
+                        <span class="char-count" id="student-count">0명 등록됨</span>
+                    </div>
+                </div>
+
+                <!-- Step 2: Classroom Config -->
+                <div class="setting-section">
+                    <h3 class="section-title"><i class="fa-solid fa-table-cells-large"></i> 2. 교실 구조 설정</h3>
+                    <div class="grid-inputs">
+                        <div class="input-group">
+                            <label for="cols-input">분단 (열)</label>
+                            <div class="number-control">
+                                <button type="button" class="ctrl-btn" onclick="adjustInput('cols-input', -1)">-</button>
+                                <input type="number" id="cols-input" value="6" min="1" max="12">
+                                <button type="button" class="ctrl-btn" onclick="adjustInput('cols-input', 1)">+</button>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="rows-input">줄 (행)</label>
+                            <div class="number-control">
+                                <button type="button" class="ctrl-btn" onclick="adjustInput('rows-input', -1)">-</button>
+                                <input type="number" id="rows-input" value="5" min="1" max="12">
+                                <button type="button" class="ctrl-btn" onclick="adjustInput('rows-input', 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="seat-stats-box">
+                        총 <span id="total-seats">30</span>개의 책상 (여유: <span id="seat-diff" class="text-glow-cyan">30</span>석)
+                    </div>
+                </div>
+
+                <!-- Step 3: Fixed Seat Config Mode -->
+                <div class="setting-section">
+                    <h3 class="section-title"><i class="fa-solid fa-thumbtack"></i> 3. 고정석/제외석 설정</h3>
+                    <p class="section-desc">지정하고 싶은 책상을 선택하고 고정할 학생을 연결하세요.</p>
+                    <button type="button" id="toggle-fix-mode" class="glass-btn btn-secondary w-full">
+                        <i class="fa-solid fa-crosshairs"></i> 고정석 편집 모드 시작
+                    </button>
+                </div>
+
+                <!-- Step 4: Seat Mode -->
+                <div class="setting-section">
+                    <h3 class="section-title"><i class="fa-solid fa-wand-magic-sparkles"></i> 4. 배치 방식 선택</h3>
+                    <div class="mode-selector">
+                        <label class="mode-option active" data-mode="instant">
+                            <input type="radio" name="shuffle-mode" value="instant" checked>
+                            <div class="mode-icon"><i class="fa-solid fa-bolt"></i></div>
+                            <div class="mode-text">
+                                <span class="mode-title">빛의 속도</span>
+                                <span class="mode-desc">1초 만에 전체 랜덤</span>
+                            </div>
+                        </label>
+                        <label class="mode-option" data-mode="physics">
+                            <input type="radio" name="shuffle-mode" value="physics">
+                            <div class="mode-icon"><i class="fa-solid fa-gamepad"></i></div>
+                            <div class="mode-text">
+                                <span class="mode-title">플랫 뽑기 (물리)</span>
+                                <span class="mode-desc">통통 튀며 내려앉는 공</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button type="button" id="start-shuffle" class="glass-btn btn-primary w-full btn-large">
+                    <i class="fa-solid fa-play"></i> 자리 배치 시작!
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Stage -->
+        <main class="main-stage">
+            <!-- Stage Header -->
+            <header class="stage-header">
+                <div class="status-bar">
+                    <span id="app-status"><i class="fa-solid fa-circle-info"></i> 명렬을 등록하고 설정을 완료해 주세요.</span>
+                </div>
+                <div class="action-buttons">
+                    <button id="btn-save-image" class="glass-btn btn-small" disabled>
+                        <i class="fa-solid fa-download"></i> 이미지 저장
+                    </button>
+                    <button id="btn-print" class="glass-btn btn-small" disabled>
+                        <i class="fa-solid fa-print"></i> 인쇄
+                    </button>
+                    <button id="btn-reset" class="glass-btn btn-small btn-danger">
+                        <i class="fa-solid fa-arrow-rotate-left"></i> 초기화
+                    </button>
+                </div>
+            </header>
+
+            <!-- Classroom Layout Area -->
+            <div class="classroom-container" id="classroom-capture-area">
+                <!-- Teacher Desk -->
+                <div class="teacher-desk-bar">
+                    <div class="desk glass-panel">칠 판 (교탁)</div>
+                </div>
+
+                <!-- Classroom Grid -->
+                <div class="classroom-grid" id="classroom-grid">
+                    <!-- Dynamic seats will be rendered here -->
+                </div>
+
+                <!-- Physics Canvas Overlay Container -->
+                <div class="physics-overlay-container" id="physics-overlay-container">
+                    <canvas id="physics-canvas"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Fixed Seat Modal (For assigning students in Fixed Mode) -->
+    <div class="modal-overlay" id="fixed-student-modal">
+        <div class="modal-content glass-panel">
+            <h3 class="modal-title"><i class="fa-solid fa-thumbtack"></i> 고정 학생 지정</h3>
+            <div class="modal-body">
+                <p id="modal-seat-info" class="modal-seat-info">자리를 선택하세요.</p>
+                <div class="student-select-grid" id="modal-student-list">
+                    <!-- List of students to pin -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="glass-btn btn-secondary" onclick="closeModal()">취소</button>
+                <button type="button" class="glass-btn btn-danger" id="btn-remove-fix">고정 해제</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- External scripts loaded via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
